@@ -1,13 +1,18 @@
 package main
 
 import (
+	"net"
 	"testing"
 
 	"github.com/miekg/dns"
 )
 
+func upstreamTestAddr() net.Addr {
+	return &net.IPAddr{IP: net.ParseIP("127.0.0.1")}
+}
+
 func TestUpstreamSuccess(t *testing.T) {
-	res, err := queryUpstream("dns.google.", dns.TypeA)
+	res, err := queryUpstream(upstreamTestAddr(), "dns.google.", dns.TypeA)
 	checkTestBool(t, true, err == nil)
 	checkTestBool(t, false, res == nil)
 	checkTestInt(t, 2, len(res))
@@ -19,13 +24,13 @@ func TestUpstreamSuccess(t *testing.T) {
 }
 
 func TestUpstreamNonExistent(t *testing.T) {
-	res, err := queryUpstream("nonexistentrecord.virtualzone.de.", dns.TypeA)
+	res, err := queryUpstream(upstreamTestAddr(), "nonexistentrecord.virtualzone.de.", dns.TypeA)
 	checkTestBool(t, false, err == nil)
 	checkTestBool(t, true, res == nil)
 }
 
 func TestUpstreamCname(t *testing.T) {
-	res, err := queryUpstream("iadsdk.apple.com.", dns.TypeCNAME)
+	res, err := queryUpstream(upstreamTestAddr(), "iadsdk.apple.com.", dns.TypeCNAME)
 	checkTestBool(t, true, err == nil)
 	checkTestBool(t, false, res == nil)
 	checkTestInt(t, 1, len(res))
@@ -43,7 +48,7 @@ func TestUpstreamCacheExistent(t *testing.T) {
 	checkTestBool(t, true, res == nil)
 
 	// Perform upstream query
-	res, err = queryUpstream("dns.google.", dns.TypeA)
+	res, err = queryUpstream(upstreamTestAddr(), "dns.google.", dns.TypeA)
 	checkTestBool(t, true, err == nil)
 	checkTestBool(t, false, res == nil)
 	checkTestInt(t, 2, len(res))
@@ -60,7 +65,7 @@ func TestUpstreamCacheExistent(t *testing.T) {
 	checkTestInt(t, 2, len(res))
 
 	// Perform upstream query again (should resolve via cache)
-	res, err = queryUpstream("dns.google.", dns.TypeA)
+	res, err = queryUpstream(upstreamTestAddr(), "dns.google.", dns.TypeA)
 	checkTestBool(t, true, err == nil)
 	checkTestBool(t, false, res == nil)
 	checkTestInt(t, 2, len(res))
@@ -81,7 +86,7 @@ func TestUpstreamCacheNonExistent(t *testing.T) {
 	checkTestBool(t, true, res == nil)
 
 	// Perform upstream query
-	res, err = queryUpstream("nonexistentrecord.virtualzone.de.", dns.TypeA)
+	res, err = queryUpstream(upstreamTestAddr(), "nonexistentrecord.virtualzone.de.", dns.TypeA)
 	checkTestBool(t, false, err == nil)
 	checkTestBool(t, true, res == nil)
 

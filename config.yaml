@@ -1,14 +1,36 @@
 # DNS Server Listen Address
 listen: 0.0.0.0:53
 
+# Port for the Prometheus metrics endpoint (/metrics), default: 2112
+metricsPort: 2112
+
 # One or more DNS Upstream Servers (default: Google DNS)
 upstream:
   - 8.8.8.8:53
   - 8.8.4.4:53
 
 # One or more Blacklist sources
+# Supported formats (auto-detected per line):
+#   - hosts (Pi-hole / StevenBlack / blocklistproject Lists/*.txt): "0.0.0.0 example.com"
+#   - domains-only (blocklistproject alt-version/*-nl.txt): "example.com"
+#   - dnsmasq (blocklistproject dnsmasq-version/*-dnsmasq.txt): "server=/example.com/"
+#   - adguard (blocklistproject adguard/*-ags.txt): "||example.com^"
 blacklist:
   - https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts
+  - https://blocklistproject.github.io/Lists/abuse.txt
+  - https://blocklistproject.github.io/Lists/ads.txt
+  - https://blocklistproject.github.io/Lists/drugs.txt
+  - https://blocklistproject.github.io/Lists/facebook.txt
+  - https://blocklistproject.github.io/Lists/fraud.txt
+  - https://blocklistproject.github.io/Lists/gambling.txt
+  # More examples from https://github.com/blocklistproject/Lists (https://blocklistproject.github.io/):
+  # - https://blocklistproject.github.io/Lists/malware.txt
+  # - https://blocklistproject.github.io/Lists/phishing.txt
+  # - https://blocklistproject.github.io/Lists/tracking.txt
+  # Or use the domain-only / dnsmasq / adguard variants:
+  # - https://blocklistproject.github.io/Lists/alt-version/abuse-nl.txt
+  # - https://blocklistproject.github.io/Lists/dnsmasq-version/abuse-dnsmasq.txt
+  # - https://blocklistproject.github.io/Lists/adguard/abuse-ags.txt
 
 # Blacklist renewal interval in minutes - set to 0 to disable
 blacklistRenewal: 1440

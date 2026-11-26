@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"net"
 	"strings"
 
 	"github.com/miekg/dns"
@@ -16,7 +17,7 @@ type LocalRecordTarget struct {
 
 var localRecords = map[string][]LocalRecordTarget{}
 
-func queryLocal(name string, qtype uint16) ([]dns.RR, error) {
+func queryLocal(source net.Addr, name string, qtype uint16) ([]dns.RR, error) {
 	target, ok := localRecords[name]
 	if !ok {
 		return nil, errors.New("record not found in local database")

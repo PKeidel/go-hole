@@ -21,6 +21,7 @@ type ConfigLocalAddress struct {
 
 type Config struct {
 	ListenAddr          string               `yaml:"listen"`
+	MetricsPort         int                  `yaml:"metricsPort"`
 	UpstreamDNS         []string             `yaml:"upstream"`
 	BlacklistSources    []string             `yaml:"blacklist"`
 	BlacklistRenewal    int                  `yaml:"blacklistRenewal"`
@@ -29,7 +30,7 @@ type Config struct {
 	LocalAddresses      []ConfigLocalAddress `yaml:"local"`
 }
 
-var ConfigInstance *Config = &Config{}
+var ConfigInstance = &Config{}
 
 func GetConfig() *Config {
 	return ConfigInstance

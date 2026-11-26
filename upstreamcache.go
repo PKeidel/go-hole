@@ -13,7 +13,7 @@ type UpstreamCache struct {
 	Cache *ttlcache.Cache[string, []dns.RR]
 }
 
-var UpstreamCacheInstance *UpstreamCache = &UpstreamCache{}
+var UpstreamCacheInstance = &UpstreamCache{}
 
 func GetUpstreamCache() *UpstreamCache {
 	return UpstreamCacheInstance

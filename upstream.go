@@ -2,22 +2,27 @@ package main
 
 import (
 	"errors"
-	"log"
+	"net"
 
 	"github.com/miekg/dns"
 )
 
-func queryUpstream(name string, qtype uint16) ([]dns.RR, error) {
+func queryUpstream(source net.Addr, name string, qtype uint16) ([]dns.RR, error) {
+	sourceStr := getBestSourceString(source)
+	qtypeStr := getQueryTypeText(qtype)
+
 	// Check cache first
 	res, err := GetUpstreamCache().Get(name, qtype)
 	if err == nil {
+		promCounterTotalCacheStats.WithLabelValues(sourceStr, "upstream", "hit").Inc()
 		// Record found in cache
-		log.Printf("query for %s %s resolved via cache\n", getQueryTypeText(qtype), name)
 		if len(res) == 0 {
 			return nil, errors.New("record not found via upstream DNS server")
 		}
+		promCounterTotalResolvedBy.WithLabelValues(sourceStr, qtypeStr, "upstream-cache").Inc()
 		return res, nil
 	}
+	promCounterTotalCacheStats.WithLabelValues(sourceStr, "upstream", "miss").Inc()
 
 	// If not cached, perform actual upstream query
 	m1 := new(dns.Msg)
@@ -37,6 +42,7 @@ func queryUpstream(name string, qtype uint16) ([]dns.RR, error) {
 			if len(in.Answer) == 0 {
 				return nil, errors.New("record not found via upstream DNS server")
 			}
+			promCounterTotalResolvedBy.WithLabelValues(sourceStr, qtypeStr, "upstream-request").Inc()
 			return in.Answer, nil
 		}
 	}

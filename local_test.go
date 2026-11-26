@@ -1,13 +1,14 @@
 package main
 
 import (
+	"net"
 	"testing"
 
 	"github.com/miekg/dns"
 )
 
 func TestLocalASuccess(t *testing.T) {
-	res, err := queryLocal("service1.local.", dns.TypeA)
+	res, err := queryLocal(&net.IPAddr{IP: net.ParseIP("127.0.0.1")}, "service1.local.", dns.TypeA)
 	checkTestBool(t, true, err == nil)
 	checkTestBool(t, false, res == nil)
 	checkTestInt(t, 2, len(res))
@@ -18,7 +19,7 @@ func TestLocalASuccess(t *testing.T) {
 }
 
 func TestLocalAAAASuccess(t *testing.T) {
-	res, err := queryLocal("service1.local.", dns.TypeAAAA)
+	res, err := queryLocal(&net.IPAddr{IP: net.ParseIP("127.0.0.1")}, "service1.local.", dns.TypeAAAA)
 	checkTestBool(t, true, err == nil)
 	checkTestBool(t, false, res == nil)
 	checkTestInt(t, 1, len(res))
@@ -27,7 +28,7 @@ func TestLocalAAAASuccess(t *testing.T) {
 }
 
 func TestLocalNonExistent(t *testing.T) {
-	res, err := queryLocal("nonexistentrecord.local.", dns.TypeA)
+	res, err := queryLocal(&net.IPAddr{IP: net.ParseIP("127.0.0.1")}, "nonexistentrecord.local.", dns.TypeA)
 	checkTestBool(t, false, err == nil)
 	checkTestBool(t, true, res == nil)
 }
